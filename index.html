@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Kawaii Survivor ULTRA</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #fff5f8; color: #ff69b4; font-family: 'Hiragino Sans', sans-serif; }
+        canvas { display: block; background: radial-gradient(circle, #ffffff, #ffe4e1); }
+        #ui { position: absolute; top: 15px; left: 15px; font-weight: bold; font-size: 24px; text-shadow: 2px 2px #fff; z-index: 10; pointer-events: none; }
+        #level-up { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 60px; display: none; color: #ff00ff; z-index: 20; text-shadow: 0 0 20px #fff; }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        <div>Rank: <span id="rank">見習い</span> (Lv.<span id="level">1</span>)</div>
+        <div>Score: <span id="score">0</span> / Next: <span id="next">50</span></div>
+        <div>やる気: <span id="hp">100</span>%</div>
+    </div>
+    <div id="level-up">💖 ULTRA EVOLUTION!! 💖</div>
+    <canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+const hpEl = document.getElementById('hp');
+const levelEl = document.getElementById('level');
+const nextEl = document.getElementById('next');
+const rankEl = document.getElementById('rank');
+const levelUpMsg = document.getElementById('level-up');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let player = { x: canvas.width/2, y: canvas.height/2, size: 40, hp: 100, speed: 7, level: 1, char: '🧙‍♀️' };
+let enemies = [];
+let bullets = [];
+let particles = [];
+let fairies = [{ angle: 0, dist: 60 }, { angle: Math.PI, dist: 60 }]; // 守護妖精
+let score = 0;
+let nextLevelScore = 50;
+let keys = {};
+
+const evolutionData = [
+    { lv: 1, char: '🧙‍♀️', rank: '見習い魔女', bCount: 2, bSize: 25 },
+    { lv: 2, char: '🧚‍♀️', rank: '花の精霊', bCount: 5, bSize: 30 },
+    { lv: 3, char: '🧜‍♀️', rank: '海の歌姫', bCount: 10, bSize: 35 },
+    { lv: 4, char: '💃', rank: '輝くアイドル', bCount: 18, bSize: 45 },
+    { lv: 5, char: '👸', rank: '極光の姫', bCount: 30, bSize: 60 },
+    { lv: 6, char: '👑', rank: '銀河の創造主', bCount: 50, bSize: 80 }
+];
+
+const enemyTypes = [
+    { emoji: '🧸', speed: 1.5, hp: 1, size: 30 }, // 普通
+    { emoji: '🐰', speed: 4.0, hp: 1, size: 25 }, // 速い
+    { emoji: '🦄', speed: 1.0, hp: 5, size: 50 }, // 硬い
+    { emoji: '👹', speed: 2.5, hp: 10, size: 70 } // 中ボス
+];
+
+window.addEventListener('keydown', e => keys[e.key] = true);
+window.addEventListener('keyup', e => keys[e.key] = false);
+
+function createParticles(x, y, color) {
+    for (let i = 0
